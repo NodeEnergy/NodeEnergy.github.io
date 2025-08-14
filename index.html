@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Node Energy</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: #0b0f19;
+        color: #fff;
+    }
+    header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 20px;
+        background-color: #111827;
+    }
+    header .logo {
+        font-size: 1.5em;
+        font-weight: bold;
+        color: #ffcd29;
+    }
+    nav a {
+        margin: 0 10px;
+        text-decoration: none;
+        color: #fff;
+        font-weight: bold;
+    }
+    nav a.active {
+        background-color: #ffcd29;
+        color: #000;
+        padding: 5px 10px;
+        border-radius: 5px;
+    }
+    .logout {
+        background-color: red;
+        padding: 5px 10px;
+        border-radius: 10px;
+        color: white;
+        text-decoration: none;
+    }
+    main {
+        display: grid;
+        grid-template-columns: 3fr 1fr;
+        gap: 20px;
+        padding: 20px;
+    }
+    .card {
+        background-color: #1f2937;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+    .center {
+        text-align: center;
+    }
+    .yellow {
+        color: #ffcd29;
+    }
+    button {
+        background-color: #ffcd29;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 5px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    #miningImage {
+        width: 100%;
+        border-radius: 10px;
+    }
+    .ads {
+        background-color: #374151;
+        padding: 10px;
+        border-radius: 5px;
+        min-height: 100px;
+    }
+    #modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.7);
+        justify-content: center;
+        align-items: center;
+    }
+    #modalContent {
+        background: white;
+        color: black;
+        padding: 20px;
+        border-radius: 10px;
+        max-width: 500px;
+        text-align: center;
+    }
+    #closeModal {
+        display: none;
+        margin-top: 10px;
+        background-color: red;
+        color: white;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">NODE⚡ENERGY</div>
+    <nav>
+        <a href="#" class="active">Inicio</a>
+        <a href="#">FAQs</a>
+        <a href="#">Roadmap</a>
+        <a href="#">Soporte</a>
+    </nav>
+    <a href="#" class="logout">Cerrar Sesión</a>
+</header>
+
+<main>
+    <div>
+        <div class="card center">
+            <h2>Perfil de Usuario</h2>
+            <p id="username">Usuario</p>
+            <p>Puntos NEB: <span id="nebPoints" class="yellow">0.00</span></p>
+        </div>
+        <div class="card center">
+            <img id="miningImage" src="https://i.ibb.co/rcF8KQm/mining.png" alt="Mining">
+            <div id="miningControls">
+                <button id="startMining">Start Mining</button>
+            </div>
+            <p class="yellow">+1.2 NEB/DAY</p>
+        </div>
+        <div class="card center">
+            <h3>Únete a la lista de espera</h3>
+            <input type="email" placeholder="Ingresa tu correo electrónico">
+            <button>Unirme</button>
+        </div>
+    </div>
+    <div>
+        <div class="ads">Anuncios Patrocinados</div>
+        <div class="ads">Anuncios Patrocinados</div>
+        <div class="ads">Anuncios Patrocinados</div>
+        <div class="card center">
+            <h3>Síguenos en las redes</h3>
+            <a href="https://x.com/NodeEnergy" target="_blank">X</a> |
+            <a href="https://t.me/nodEarning" target="_blank">Telegram</a>
+        </div>
+    </div>
+</main>
+
+<div id="modal">
+    <div id="modalContent">
+        <h3>Anuncio</h3>
+        <div id="adContainer">
+            <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4879667962845421" crossorigin="anonymous"></script>
+            <ins class="adsbygoogle" style="display:block" data-ad-format="autorelaxed" data-ad-client="ca-pub-4879667962845421" data-ad-slot="9724600678"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        </div>
+        <button id="closeModal">Cerrar</button>
+    </div>
+</div>
+
+<script>
+let nebPoints = parseFloat(localStorage.getItem("nebPoints") || "0");
+let lastMining = localStorage.getItem("lastMining");
+
+document.getElementById("nebPoints").innerText = nebPoints.toFixed(2);
+
+function openModal(callback) {
+    document.getElementById("modal").style.display = "flex";
+    document.getElementById("closeModal").style.display = "none";
+    setTimeout(() => {
+        document.getElementById("closeModal").style.display = "inline-block";
+        document.getElementById("closeModal").onclick = () => {
+            document.getElementById("modal").style.display = "none";
+            if (callback) callback();
+        };
+    }, 15000);
+}
+
+function checkMiningStatus() {
+    const now = Date.now();
+    if (!lastMining || now - lastMining >= 24 * 60 * 60 * 1000) {
+        document.getElementById("miningControls").innerHTML = '<button id="startMining">Start Mining</button>';
+        document.getElementById("startMining").onclick = () => {
+            openModal(() => {
+                localStorage.setItem("lastMining", Date.now());
+                lastMining = Date.now();
+                checkMiningStatus();
+            });
+        };
+    } else {
+        const remaining = 24*60*60*1000 - (now - lastMining);
+        const hours = Math.floor(remaining / (1000*60*60));
+        const minutes = Math.floor((remaining % (1000*60*60)) / (1000*60));
+        document.getElementById("miningControls").innerHTML = '<p>Tiempo restante: ' + hours + 'h ' + minutes + 'm</p>';
+        setTimeout(checkMiningStatus, 60000);
+    }
+}
+
+checkMiningStatus();
+</script>
+
+</body>
+</html>
